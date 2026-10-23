@@ -34,5 +34,3 @@ The quoting is load-bearing: the attribute name contains an `@`.
 ## Host tooling
 
 - `mcp-nixos` is pinned to a store path, so it works without a network fetch.
-- `hyprctl` is on `PATH`, from this nixpkgs, so it talks to the running
-  compositor when display passthrough is enabled.
