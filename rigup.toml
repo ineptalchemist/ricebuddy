@@ -1,0 +1,53 @@
+# ricebuddy's rigs.
+#
+# `nixos-rig` is the NixOS-domain base: the riglets that carry this tree's
+# rules and the NixOS tooling. The host agent (sunflake's `sunflake-rig`)
+# extends it, so the domain knowledge is owned here, not duplicated.
+#
+# `ricebuddy-rig` is the sandboxed buddy: the base plus buddybox's generic
+# `sandbox` notice and the privileged hand-off workflow.
+[rigs.nixos-rig.riglets]
+self = [
+  "nixos-operations",
+  "mcp-nixos",
+  "sunflake-architecture",
+  "sunflake-conventions",
+  "sunflake-hyprland",
+  "sunflake-install",
+]
+buddybox = [
+  "opencode",
+]
+rigup = [
+  "code-search",
+  "coreutils",
+  "git-setup",
+  "lsp-servers",
+  "nix-module-system",
+  "riglet-creator",
+]
+
+[rigs.nixos-rig.config.nixos-operations]
+release = "nixos-26.05"
+stateVersion = "26.05"
+host = ""
+
+[rigs.nixos-rig.config.agent.identity]
+name = "sunflake agent"
+email = "agent@sunflake.invalid"
+
+[rigs.ricebuddy-rig]
+extends.self = "nixos-rig"
+
+[rigs.ricebuddy-rig.riglets]
+buddybox = [
+  "sandbox",
+]
+self = [
+  "ricebuddy",
+]
+
+# The sandbox has no system PATH: the full coreutils set is needed, and its
+# presence in the rig also pre-allows the commands in the harness allowlist.
+[rigs.ricebuddy-rig.config.coreutils]
+commands = "all"
