@@ -38,7 +38,9 @@ nix build .#checks.x86_64-linux.codebuddy .#checks.x86_64-linux.notebuddy
 ```
 
 These are the checks that catch what reading cannot: a riglet whose option does
-not exist, a doc path that does not resolve, a launcher argv that drifted.
+not exist, a docs directory that has gone missing, a launcher argv that drifted.
+They do **not** catch a dead link inside a doc — the manifest is built, not
+parsed.
 
 ## Reaching the agent
 

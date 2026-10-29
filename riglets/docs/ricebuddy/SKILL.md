@@ -56,7 +56,8 @@ nix build .#homeConfigurations."user@portable".activationPackage
   configurations, so a broken `home/*.nix` passes it clean.
 - `nix flake check` builds the host agent's rig (`checks.sunflake-rig`), but
   from sunflake's **pinned** revision: a local edit in `repositories/ricebuddy`
-  is only covered after it is pushed and the lock moves. In the rig repo itself,
+  is only covered after it is pushed and the lock moves. It catches what breaks
+  evaluation or the build, not a dead link inside a doc. In the rig repo itself,
   `nix build .#rigs.x86_64-linux.ricebuddy-rig.home` builds the working tree.
 - `portable` is the host this machine runs; prefer building it. `tower` and
   `server` still carry placeholder hardware configs and have never booted.

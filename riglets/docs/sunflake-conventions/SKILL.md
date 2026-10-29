@@ -94,11 +94,13 @@ are on PATH for linting.
 `nix flake check` does cover the rig — `checks.sunflake-rig` is
 `rigs.<system>.sunflake-rig.home`, added because flake-parts registers `rigs` as a
 top-level output and Nix's own check skips it (it just warns
-`unknown flake output 'rigs'`). A riglet doc with a dead path or a riglet whose
-option does not exist therefore fails the loop. It builds the **pinned**
-revision, so a rig edit is only covered after it is pushed and the lock moves.
-The three buddy rigs are covered by their launcher argv checks, which pull in
-each entrypoint.
+`unknown flake output 'rigs'`). It builds the **pinned** revision, so a rig edit
+is only covered after it is pushed and the lock moves. What it catches is what
+breaks evaluation or the build: a riglet whose option does not exist and a
+`docs = ./docs/<name>` directory that is gone. What it does not catch is a dead
+link *inside* prose, or a deleted file in a directory that still exists — the
+manifest is built, not parsed. The three buddy rigs are covered by their launcher
+argv checks, which pull in each entrypoint.
 
 **Prefer building to reasoning.** Every defect found in this repository so far — a
 riglet that crashed on its first evaluation, a package attribute that does not
