@@ -27,7 +27,9 @@ nix build .#rigs.x86_64-linux.ricebuddy-rig.home    # the sandbox rig
 grep -A8 'name="<riglet>"' result/RIG.md
 ```
 
-From the sunflake side, the same two-plus-one:
+From the sunflake side, `nix flake check` now builds the host agent's rig
+(`checks.sunflake-rig`), and the three launcher argv checks are part of it too.
+Named on their own, for a single piece:
 
 ```sh
 nix build .#rigs.x86_64-linux.sunflake-rig.home     # the host agent's rig

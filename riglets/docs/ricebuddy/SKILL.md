@@ -37,6 +37,7 @@ needs one.
 | `nixos-install`, `disko`, `nixos-generate-config` | the binaries are on `PATH` (from `nixos-operations`) but need root and a target disk. Write the runbook and the commands; the human runs them. |
 | `git push` | denied — commits are local and the human pushes. `git pull`, `git reset` and `git commit --amend` are denied too. |
 | the keyring, `gh auth`, `~/.ssh` | unreachable. No credential is needed for the check loop; `nix eval` and `nix build` go through the host daemon, which holds the token. |
+| `sandbox` says the host's OpenCode credentials were imported | there are none to import: buddybox's copy runs as `buddy`, never as the human. Log in inside with `opencode auth login`; it persists in `$HOME`. |
 
 The network is the host's, unfiltered, and `/nix/store` is read-only.
 
@@ -46,13 +47,17 @@ The same loop the conventions describe, minus everything that needs root:
 
 ```sh
 nix fmt -- --ci                                        # ~1 s
-nix flake check                                        # checks + packages
+nix flake check                                        # checks + packages + the rig
 nix build .#nixosConfigurations.portable.config.system.build.toplevel
 nix build .#homeConfigurations."user@portable".activationPackage
 ```
 
 - The two builds are the real test: `nix flake check` does **not** evaluate home
   configurations, so a broken `home/*.nix` passes it clean.
+- `nix flake check` builds the host agent's rig (`checks.sunflake-rig`), but
+  from sunflake's **pinned** revision: a local edit in `repositories/ricebuddy`
+  is only covered after it is pushed and the lock moves. In the rig repo itself,
+  `nix build .#rigs.x86_64-linux.ricebuddy-rig.home` builds the working tree.
 - `portable` is the host this machine runs; prefer building it. `tower` and
   `server` still carry placeholder hardware configs and have never booted.
 - The home build compiles Caelestia/Quickshell from source the first time after

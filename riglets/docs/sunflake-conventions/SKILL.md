@@ -78,7 +78,8 @@ only when nixpkgs has no package for it or it must track upstream releases.
 ```sh
 nix fmt                 # nixfmt, via nixfmt-tree
 nix fmt -- --ci         # non-zero if anything needs formatting
-nix flake check         # systems, checks and packages — NOT homeConfigurations
+nix flake check         # checks, packages and the agent rig (checks.sunflake-rig)
+                        # — NOT homeConfigurations
 nix build .#nixosConfigurations.<host>.config.system.build.toplevel
 nix build .#homeConfigurations."user@<host>".activationPackage
 ```
@@ -89,6 +90,15 @@ configuration — `nix flake check` merely checks that the `homeConfigurations`
 output is an attrset, so a broken `home/*.nix` passes it clean. The quoting on
 that attribute is load-bearing: the name contains an `@`. `statix` and `deadnix`
 are on PATH for linting.
+
+`nix flake check` does cover the rig — `checks.sunflake-rig` is
+`rigs.<system>.sunflake-rig.home`, added because flake-parts registers `rigs` as a
+top-level output and Nix's own check skips it (it just warns
+`unknown flake output 'rigs'`). A riglet doc with a dead path or a riglet whose
+option does not exist therefore fails the loop. It builds the **pinned**
+revision, so a rig edit is only covered after it is pushed and the lock moves.
+The three buddy rigs are covered by their launcher argv checks, which pull in
+each entrypoint.
 
 **Prefer building to reasoning.** Every defect found in this repository so far — a
 riglet that crashed on its first evaluation, a package attribute that does not
