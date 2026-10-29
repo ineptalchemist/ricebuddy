@@ -7,8 +7,8 @@
 # Disclosure is `lazy` on purpose. rigup 0.1.0 drops a riglet's `description`,
 # `keywords` and `whenToUse` from RIG.md when `disclosure = "eager"` — it inlines
 # the whole doc instead — so an eager riglet shows up in the manifest as a bare
-# name. The containment notice is already eager (buddybox's `sandbox`), and it
-# carries the one rule that must never be missed ("there is no sudo").
+# name. buddybox's containment notice is lazy for the same reason; its
+# description still names the one rule that must never be missed ("no sudo").
 self:
 { lib, ... }:
 {

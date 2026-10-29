@@ -37,7 +37,6 @@ and `$PWD` is already inside it. Address repositories by `$PWD` or
 | `nixos-install`, `disko`, `nixos-generate-config` | the binaries are on `PATH` (from `nixos-operations`) but need root and a target disk. Write the runbook and the commands; the human runs them. |
 | `git push` | denied — commits are local and the human pushes. `git pull`, `git reset` and `git commit --amend` are denied too. |
 | the keyring, `gh auth`, `~/.ssh` | unreachable. No credential is needed for the check loop; `nix eval` and `nix build` go through the host daemon, which holds the token. |
-| `sandbox` says the host's OpenCode credentials were imported | there are none to import: buddybox's copy runs as `buddy`, never as the human. Log in inside with `opencode auth login`; it persists in `$HOME`. |
 
 The network is the host's, unfiltered, and `/nix/store` is read-only.
 

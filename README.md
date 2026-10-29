@@ -61,8 +61,8 @@ to those belongs to buddybox, and reaches both rigs at once.
   `description`, `keywords` and `whenToUse`, so the entry reads as a bare name
   and the agent gets no trigger for it. `lazy` keeps the metadata and the doc is
   read on demand; prefer it unless the content genuinely must always be in
-  context. buddybox's `sandbox` notice is eager on purpose and has no metadata as
-  a result.
+  context. buddybox's `sandbox` notice is lazy for the same reason; its
+  description still names the one rule that must never be missed (no `sudo`).
 - **A doc's relative links resolve against the store copy.** The rig docs are
   copied to a store path with no other repository beside them, so a link to
   `../../docs/install.md` in sunflake is broken by construction. Name the path in
