@@ -107,6 +107,8 @@ stage `flake.lock` changes made only to point sunflake at an unpushed rig rev.
 - `mcp-nixos` is pinned to a store path, so it answers without a network fetch:
   package versions, option names, channel contents. Prefer it to recalling
   nixpkgs, and to `nix search`.
-- `nix-index` / `nix-locate` are on `PATH` for "which package ships this file".
+- `nix-index` / `nix-locate` are on `PATH` but the sandbox has **no index
+  database** (`~/.cache/nix-index/files` is missing), so `nix-locate` errors
+  until someone runs `nix-index`. Use `mcp-nixos` for package questions instead.
 - `statix`, `deadnix`, `rg`, `fd`, `bat`, `tree`, `jq` are available; there is
   no `patch`, `make` or `rsync`.
