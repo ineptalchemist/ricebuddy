@@ -13,7 +13,7 @@ checkouts, the sandbox-safe check loop, and the privileged hand-off).
 
 Consumed by sunflake as a flake input; it exports `rigs.<system>.<name>`.
 The launcher itself is built by the host (`buddybox.lib.mkSandbox`), because it
-needs host context — state dir, port, binds, the host agent's entrypoint.
+needs host context — state dir, port, and the bind map.
 
 ## Verifying a change here
 

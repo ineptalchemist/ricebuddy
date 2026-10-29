@@ -23,10 +23,10 @@ Both are read-write and both are this session's write domain. `codebuddy`,
 change that belongs there goes in `/srv/buddy/shared/outbox/` as a note for the
 human, not into a copy here.
 
-The base docs say the tree is normally at `~/Projects/sunflake`. That is the
-host's checkout, not this one — inside the sandbox it does not exist. Address
-repositories by `$PWD` or `git -C <path>`, and set `SUNFLAKE_DIR` if a command
-needs one.
+The base docs describe the host's checkout, `~/Projects/sunflake`. That path does
+not exist in here — the sandbox mounts the same repository under `/srv/buddy`,
+and `$PWD` is already inside it. Address repositories by `$PWD` or
+`git -C <path>`, and set `SUNFLAKE_DIR` if a command needs one.
 
 ## What the sandbox changes
 
@@ -47,7 +47,7 @@ The same loop the conventions describe, minus everything that needs root:
 
 ```sh
 nix fmt -- --ci                                        # ~1 s
-nix flake check                                        # checks + packages + the rig
+nix flake check                                        # checks (the rig too) + package eval
 nix build .#nixosConfigurations.portable.config.system.build.toplevel
 nix build .#homeConfigurations."user@portable".activationPackage
 ```
@@ -69,21 +69,25 @@ nix build .#homeConfigurations."user@portable".activationPackage
 ## Changing the rig itself
 
 The rig is consumed by sunflake as a flake input pinned to a **commit**, not to
-this working tree. So a riglet edit here does not reach the agent until it is
-pushed:
+this working tree, so there are two different builds:
 
 ```sh
-nix build .#rigs.x86_64-linux.sunflake-rig.home        # from sunflake, not here
+# validate this working tree, from repositories/ricebuddy
+nix build .#rigs.x86_64-linux.nixos-rig.home
+nix build .#rigs.x86_64-linux.ricebuddy-rig.home
+
+# validate what the host consumes (the pin), from sunflake
+nix build .#checks.x86_64-linux.sunflake-rig
 nix build .#checks.x86_64-linux.ricebuddy              # launcher argv check
 ```
+
+The first pair is the one that catches a broken doc before it is pushed.
 
 - Bump the riglet's `version` in `riglets/<name>.nix` when its doc changes, and
   say in the commit message that sunflake's lock needs moving.
 - The hand-off for a rig change is two human steps: `git push` in the rig, then
   `nix flake update ricebuddy` in sunflake. Until both happen the agent keeps
   reading the old doc.
-- The rig builds on its own: `nix build .#rigs.x86_64-linux.ricebuddy-rig.home`
-  from `repositories/ricebuddy`.
 
 ## The privileged hand-off
 
