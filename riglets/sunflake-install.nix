@@ -13,11 +13,11 @@ self:
 {
   config.riglets.sunflake-install = {
     meta = {
-      description = "Install sunflake onto a machine for the first time: Secure Boot, the hardware configuration, nixos-install, and the steps that fail silently";
+      description = "Install sunflake onto a machine for the first time: the installer ISO, disko, nixos-install from the stick, and the steps that fail silently";
       intent = "playbook";
       disclosure = lib.mkDefault "lazy";
       status = "stable";
-      version = "0.1.0";
+      version = "0.2.0";
       keywords = [
         "sunflake"
         "install"
@@ -28,9 +28,11 @@ self:
       ];
       whenToUse = [
         "installing sunflake on a machine for the first time"
+        "building or writing the installer ISO"
         "a first boot fails, or the machine cannot find its root filesystem"
         "regenerating a host's hardware configuration after a hardware change"
         "the installer cannot see the internal disk"
+        "nixos-install asks for an input that is not on the stick"
       ];
     };
 

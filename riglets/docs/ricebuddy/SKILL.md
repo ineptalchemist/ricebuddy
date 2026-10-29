@@ -1,36 +1,112 @@
 ---
 name: ricebuddy
-description: The ricebuddy workflow on this NixOS tree — where the rules live, the privileged hand-off, and what to build.
+description: Work on sunflake from inside the buddybox sandbox — the two checkouts, the check loop that works here, the hand-off, and what the base riglets assume that this sandbox cannot do.
 ---
 
-# ricebuddy: the NixOS workflow
+# ricebuddy: working on sunflake from the sandbox
 
-The sandbox's containment is in `sandbox`; this is the work it contains.
+The containment is in `sandbox`; this is the work it contains. The base riglets
+(`sunflake-conventions`, `sunflake-architecture`, `sunflake-hyprland`,
+`sunflake-install`, `nixos-operations`) are written for both this rig and the
+host agent's. Where one tells you to inspect the running machine, this riglet
+says what to do instead.
 
-## The tree's rules
+## The two checkouts
 
-`sunflake-conventions` carries the dendritic layout, the `git add` trap, and the
-check loop. Read it before changing anything.
+| path | what it is |
+| --- | --- |
+| `/srv/buddy/ricebuddy/repositories/sunflake` | the host configuration — the default repo, and `$PWD` |
+| `/srv/buddy/ricebuddy/repositories/ricebuddy` | this rig: `rigup.toml`, the riglets and their docs |
+
+Both are read-write and both are this session's write domain. `codebuddy`,
+`notebuddy` and `rootbuddy` are **not** mounted, and neither is `buddybox`: a
+change that belongs there goes in `/srv/buddy/shared/outbox/` as a note for the
+human, not into a copy here.
+
+The base docs say the tree is normally at `~/Projects/sunflake`. That is the
+host's checkout, not this one — inside the sandbox it does not exist. Address
+repositories by `$PWD` or `git -C <path>`, and set `SUNFLAKE_DIR` if a command
+needs one.
+
+## What the sandbox changes
+
+| the base riglet says | here |
+| --- | --- |
+| check the live machine with `hyprctl`, `journalctl`, `systemctl --user` | **none of them work**: no display passthrough, the session bus and the user systemd socket are masked. Read the repository; say what could not be checked rather than guessing. |
+| `rebuild sys` / `rebuild home` | not available: `sudo`, `su` and `doas` do not exist. You get a change buildable and commit it; the human activates it. |
+| `nixos-install`, `disko`, `nixos-generate-config` | the binaries are on `PATH` (from `nixos-operations`) but need root and a target disk. Write the runbook and the commands; the human runs them. |
+| `git push` | denied — commits are local and the human pushes. `git pull`, `git reset` and `git commit --amend` are denied too. |
+| the keyring, `gh auth`, `~/.ssh` | unreachable. No credential is needed for the check loop; `nix eval` and `nix build` go through the host daemon, which holds the token. |
+
+The network is the host's, unfiltered, and `/nix/store` is read-only.
+
+## The check loop
+
+The same loop the conventions describe, minus everything that needs root:
+
+```sh
+nix fmt -- --ci                                        # ~1 s
+nix flake check                                        # checks + packages
+nix build .#nixosConfigurations.portable.config.system.build.toplevel
+nix build .#homeConfigurations."user@portable".activationPackage
+```
+
+- The two builds are the real test: `nix flake check` does **not** evaluate home
+  configurations, so a broken `home/*.nix` passes it clean.
+- `portable` is the host this machine runs; prefer building it. `tower` and
+  `server` still carry placeholder hardware configs and have never booted.
+- The home build compiles Caelestia/Quickshell from source the first time after
+  a `nix flake update`; that is minutes, not seconds. Anything already built
+  lands from the local store.
+- `git add` a new file before any of this: the flake reads the *tracked* tree and
+  an unstaged file is silently invisible.
+
+## Changing the rig itself
+
+The rig is consumed by sunflake as a flake input pinned to a **commit**, not to
+this working tree. So a riglet edit here does not reach the agent until it is
+pushed:
+
+```sh
+nix build .#rigs.x86_64-linux.sunflake-rig.home        # from sunflake, not here
+nix build .#checks.x86_64-linux.ricebuddy              # launcher argv check
+```
+
+- Bump the riglet's `version` in `riglets/<name>.nix` when its doc changes, and
+  say in the commit message that sunflake's lock needs moving.
+- The hand-off for a rig change is two human steps: `git push` in the rig, then
+  `nix flake update ricebuddy` in sunflake. Until both happen the agent keeps
+  reading the old doc.
+- The rig builds on its own: `nix build .#rigs.x86_64-linux.ricebuddy-rig.home`
+  from `repositories/ricebuddy`.
 
 ## The privileged hand-off
 
-`sudo`, `su` and `doas` do not exist here. Get a change to the point where the
-human's one privileged command finishes it:
+End a change at the point where one privileged command finishes it:
 
 ```sh
-sudo nixos-rebuild switch --flake .#<host>              # system config
-nix run .#home-manager -- switch --flake .#user@<host>  # user config — no sudo, run on the host
+# system config, as root, from the host's checkout
+sudo nixos-rebuild switch --flake /srv/buddy/ricebuddy/repositories/sunflake#portable
+
+# user config — no sudo, and no remote mode; run it on the host
+nix run .#home-manager -- switch --flake .#user@portable
 ```
 
-Validate by building, not by reasoning. For user config the equivalent of the
-`toplevel` build is:
+Say which one is needed and what it changes. `rebuild all` does both, system
+first; it is the human's convenience, not a step you can run.
 
-```sh
-nix build .#homeConfigurations."user@<host>".activationPackage
-```
+## Committing
 
-The quoting is load-bearing: the attribute name contains an `@`.
+Commit in the repository you changed, with the agent identity from `rigup.toml`
+(`sunflake agent <agent@sunflake.invalid>`). Write the message for the human —
+what changed, what was verified, what still needs a switch — then stop. Never
+stage `flake.lock` changes made only to point sunflake at an unpushed rig rev.
 
 ## Host tooling
 
-- `mcp-nixos` is pinned to a store path, so it works without a network fetch.
+- `mcp-nixos` is pinned to a store path, so it answers without a network fetch:
+  package versions, option names, channel contents. Prefer it to recalling
+  nixpkgs, and to `nix search`.
+- `nix-index` / `nix-locate` are on `PATH` for "which package ships this file".
+- `statix`, `deadnix`, `rg`, `fd`, `bat`, `tree`, `jq` are available; there is
+  no `patch`, `make` or `rsync`.

@@ -19,7 +19,7 @@ self:
       intent = "sourcebook";
       disclosure = lib.mkDefault "lazy";
       status = "stable";
-      version = "0.1.0";
+      version = "0.2.0";
       keywords = [
         "sunflake"
         "dendritic"

@@ -50,16 +50,21 @@ outputs — the agent tooling is another flake output, not a NixOS module.
 
 ```nix
 self.nixosModules.core            # boot, hardware, locale, network, nix, cli
+inputs.disko.nixosModules.disko   # storage: _disko.nix -> fileSystems, LUKS, swap
 self.nixosModules.shell           # fish + direnv, system side
+self.nixosModules.git             # /etc/gitconfig (pager only)
 self.nixosModules.graphical       # bundle: graphics, audio, bluetooth, fonts, session
 self.nixosModules.power           # laptops only
 self.nixosModules.hyprland
-self.nixosModules.sddm
-self.nixosModules.opencode
-self.nixosModules.ricebuddy
+self.nixosModules.sddm            # the greeter that starts the session
+self.nixosModules.opencode        # the host agent, launched with the rig
+self.nixosModules.ricebuddy       # the three sandboxed buddies' launchers
+self.nixosModules.buddy           # the `buddy` account, workspace and launchers
+self.nixosModules.srt             # the same rig under Anthropic's sandbox runtime
 self.nixosModules.proton
 self.nixosModules.flatpak
 self.nixosModules.rebuild
+self.nixosModules.firstboot       # no-op unless the installer left a password file
 self.nixosModules.portableConfiguration
 ```
 
@@ -286,8 +291,9 @@ different package manager.
 ## The verbs
 
 `rebuild` is installed system-side so it still works when the home config it
-repairs is broken. It resolves the checkout at runtime (`SUNFLAKE_DIR`, the repo
-you are in, or `~/Projects/sunflake`) and warns about untracked files.
+repairs is broken. It resolves the checkout at runtime: `SUNFLAKE_DIR`, else the
+repository you are in, else `/srv/buddy/ricebuddy/repositories/sunflake`, else
+`~/Projects/sunflake` — and it warns about untracked files.
 
 ```sh
 rebuild          # usage

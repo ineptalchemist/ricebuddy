@@ -1,29 +1,40 @@
 # Riglet: the ricebuddy workflow on this NixOS tree.
 #
 # The buddybox `sandbox` riglet carries the containment; this carries what the
-# NixOS work needs on top — the tree's rules, the privileged hand-off, and the
-# host tooling that makes a change verifiable.
+# NixOS work needs on top — the two checkouts, the check loop that works in the
+# sandbox, and the privileged hand-off.
+#
+# Disclosure is `lazy` on purpose. rigup 0.1.0 drops a riglet's `description`,
+# `keywords` and `whenToUse` from RIG.md when `disclosure = "eager"` — it inlines
+# the whole doc instead — so an eager riglet shows up in the manifest as a bare
+# name. The containment notice is already eager (buddybox's `sandbox`), and it
+# carries the one rule that must never be missed ("there is no sudo").
 self:
 { lib, ... }:
 {
   config.riglets.ricebuddy = {
     meta = {
-      description = "The ricebuddy workflow on this tree: the privileged hand-off, the check loop, and where the rules live";
+      description = "Work on sunflake from inside the buddybox sandbox: the two checkouts, the check loop that works here, the privileged hand-off, and where the base riglets assume host access";
       intent = "playbook";
-      disclosure = lib.mkDefault "eager";
+      disclosure = lib.mkDefault "lazy";
       status = "experimental";
-      version = "0.1.0";
+      version = "0.2.0";
       keywords = [
         "ricebuddy"
+        "sandbox"
         "nixos"
         "nixos-rebuild"
         "home-manager"
         "sunflake"
+        "hand-off"
+        "check-loop"
       ];
       whenToUse = [
-        "changing this NixOS configuration"
+        "changing this NixOS configuration from inside the sandbox"
+        "needing the check loop that actually runs without root"
         "about to hand a change back to the human"
-        "needing the tree's rules or the check loop"
+        "a base riglet says to check the live machine and that is not possible"
+        "changing a riglet and needing to know how it reaches the agent"
       ];
     };
 

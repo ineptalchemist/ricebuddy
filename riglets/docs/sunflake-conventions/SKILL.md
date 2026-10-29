@@ -17,8 +17,10 @@ new file that is not staged is invisible: evaluation and rebuilds quietly use th
 old tree. This is the shape of nearly every trap here — nothing errors, the change
 just does not happen.
 
-The repository is normally at `~/Projects/sunflake`. If it is not there, ask
-rather than guessing.
+The repository is wherever the session was launched — `$PWD`, under
+`/srv/buddy/ricebuddy/repositories/sunflake` in the sandbox and `~/Projects/sunflake`
+on the host. Ask if it is neither; do not guess, and use `git -C <path>` rather
+than `cd` so a wrong path fails loudly.
 
 ## The tree
 
@@ -42,7 +44,6 @@ home/                      standalone home-manager configs — NOT under modules
   hypr/                    the compositor's Lua config tree → ~/.config/hypr/
   hypr-vars.lua hypr-user.lua   compositor overrides → ~/.config/caelestia/
   <host>.nix               per-host home config (tower, portable, server)
-riglets/                   this rig's riglets
 ```
 
 Layers build on each other: `core` (any host boots, toolbelt included) → the
@@ -133,7 +134,7 @@ Home Manager's:
 | `~/.config/caelestia/cli.json` | Home Manager, from `programs.caelestia.cli.settings` in `home/caelestia.nix`; the CLI only ever reads it |
 | `~/.config/caelestia/templates/*` | Home Manager (currently none); the CLI renders them to `~/.local/state/caelestia/theme/` |
 | `~/.local/state/caelestia/{sequences.txt,scheme.json,theme/}` | the **caelestia CLI**, at runtime |
-| `~/.config/{fuzzel/fuzzel.ini,btop/themes/caelestia.theme,gtk-3.0/*.css,gtk-4.0/*.css,qtengine/*,cava/config}` | the **caelestia CLI**, on every scheme change (`enableFuzzel`, `enableBtop`, `enableGtk`, `enableQt`, `enableCava` in cli.json) |
+| `~/.config/{fuzzel/fuzzel.ini,btop/themes/caelestia.theme,gtk-3.0/*.css,gtk-4.0/*.css,qtengine/*}` | the **caelestia CLI**, on every scheme change (`enableFuzzel`, `enableBtop`, `enableGtk`, `enableQt` in cli.json — `enableCava`, `enableDiscord`, `enableSpicetify`, `enablePandora`, `enableWarp`, `enableChromium`, `enableZed`, `enableHtop` and `enableNvtop` are `false` here, so those files are never written) |
 
 - **Never ship `scheme/current.lua` and never `force` it.** The CLI replaces the
   file at runtime; a store link there would be clobbered, then reverted by the
@@ -183,12 +184,13 @@ which is also what picks up a `current.lua` the CLI rewrote.
 
 ## Traps
 
-- **`_hardware-configuration.nix` is a placeholder**, with invented device paths
-  and empty kernel-module lists. It exists so the tree evaluates on a machine that
-  is not the host, and **it will not boot**. Regenerate it on the machine
-  (`nixos-generate-config --show-hardware-config`), stage the result, and note
-  that it is also what supplies the initrd's `availableKernelModules` and the CPU
-  microcode — neither is on by default.
+- **`_hardware-configuration.nix` is stripped, and on `tower`/`server` it is a
+  placeholder** with invented device paths and empty kernel-module lists.
+  `portable`'s is real but keeps only the initrd modules, the CPU microcode and
+  the platform: disko owns `fileSystems`, the LUKS entries and swap. Never copy
+  those three back in, and regenerate the rest on the machine
+  (`nixos-generate-config --show-hardware-config`) — it is also what supplies
+  `availableKernelModules` and the microcode, neither of which is on by default.
 - **`nix flake update` moves Caelestia and its Quickshell together.** Keep them in
   lockstep: drift between the shell and Quickshell is the failure mode that
   upstream warns about.
@@ -218,10 +220,12 @@ which is also what picks up a `current.lua` the CLI rewrote.
   same shape of trap: they replace, so a partial `bar.statusIcons` drops the
   icons it does not name. `sunflake-hyprland` has the map and the schema
   pointers.
-- **Only `portable` has booted.** Its hardware config is regenerated and the
-  laptop runs this tree; `tower` and `server` still carry the placeholder, so on
-  those two runtime behaviour is unverified. Where a live machine exists, prefer
-  checking it (`hyprctl`, `journalctl`, `systemctl --user`) to reasoning.
+- **Only `portable` has booted.** Its hardware config is real and the laptop runs
+  this tree; `tower` and `server` still carry the placeholder, so on those two
+  runtime behaviour is unverified. Where a live machine exists, prefer checking
+  it (`hyprctl`, `journalctl`, `systemctl --user`) to reasoning — but only the
+  host agent can: the sandboxed rig has no display passthrough and no session
+  bus, so there the repository is the only evidence. `ricebuddy` has the delta.
 
 ## Changing things
 
