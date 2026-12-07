@@ -1,6 +1,6 @@
 ---
 name: ricebuddy
-description: Work on sunflake from inside the buddybox sandbox — the two checkouts, the check loop that works here, the hand-off, and what the base riglets assume that this sandbox cannot do.
+description: Work on sunflake from inside the buddybox sandbox — the three checkouts, the check loop that works here, the hand-off, and what the base riglets assume that this sandbox cannot do.
 ---
 
 # ricebuddy: working on sunflake from the sandbox
@@ -11,17 +11,17 @@ The containment is in `sandbox`; this is the work it contains. The base riglets
 host agent's. Where one tells you to inspect the running machine, this riglet
 says what to do instead.
 
-## The two checkouts
+## The three checkouts
 
 | path | what it is |
 | --- | --- |
 | `/srv/buddy/ricebuddy/repositories/sunflake` | the host configuration — the default repo, and `$PWD` |
 | `/srv/buddy/ricebuddy/repositories/ricebuddy` | this rig: `rigup.toml`, the riglets and their docs |
+| `/srv/buddy/ricebuddy/repositories/buddybox` | the shared sandbox library: `mkSandbox`, `mkSandboxCheck`, and the `sandbox`/`opencode` riglets |
 
-Both are read-write and both are this session's write domain. `codebuddy`,
-`notebuddy` and `rootbuddy` are **not** mounted, and neither is `buddybox`: a
-change that belongs there goes in `/srv/buddy/shared/outbox/` as a note for the
-human, not into a copy here.
+All three are read-write and all three are this session's write domain. `codebuddy`,
+`notebuddy` and `rootbuddy` are **not** mounted: a change that belongs there goes
+in `/srv/buddy/shared/outbox/` as a note for the human, not into a copy here.
 
 The base docs describe the host's checkout, `~/Projects/sunflake`. That path does
 not exist in here — the sandbox mounts the same repository under `/srv/buddy`,

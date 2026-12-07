@@ -1,7 +1,7 @@
 # Riglet: the ricebuddy workflow on this NixOS tree.
 #
 # The buddybox `sandbox` riglet carries the containment; this carries what the
-# NixOS work needs on top — the two checkouts, the check loop that works in the
+# NixOS work needs on top — the three checkouts, the check loop that works in the
 # sandbox, and the privileged hand-off.
 #
 # Disclosure is `lazy` on purpose. rigup 0.1.0 drops a riglet's `description`,
@@ -14,11 +14,11 @@ self:
 {
   config.riglets.ricebuddy = {
     meta = {
-      description = "Work on sunflake from inside the buddybox sandbox: the two checkouts, the check loop that works here, the privileged hand-off, and where the base riglets assume host access";
+      description = "Work on sunflake from inside the buddybox sandbox: the three checkouts, the check loop that works here, the privileged hand-off, and where the base riglets assume host access";
       intent = "playbook";
       disclosure = lib.mkDefault "lazy";
       status = "experimental";
-      version = "0.2.0";
+      version = "0.3.0";
       keywords = [
         "ricebuddy"
         "sandbox"
