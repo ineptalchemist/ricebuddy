@@ -10,6 +10,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.rigup.follows = "rigup";
     };
+
+    # The shared knowledge store's MCP server, wired by the bonsai-mcp riglet.
+    bonsai = {
+      url = "github:ineptalchemist/BONSAI";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
