@@ -58,6 +58,27 @@ edits, and build before switching.
   logs is safe. Starting, stopping, restarting and enabling services change
   the system.
 
+## Testing in a VM before a real switch
+
+A switch is the last step, not the first check. Build first, then boot the
+configuration as a VM when the change could affect boot, services, or the
+desktop session.
+
+1. Build the VM runner (no activation, no boot entry):
+   `nix build .#nixosConfigurations.<host>.config.system.build.vm`
+2. Copy it somewhere writable, because the runner creates its disk image
+   (`.qcow2`) next to the script and the store is read-only:
+   `cp -r /nix/store/<vm>/. ~/vm-<host> && chmod -R u+w ~/vm-<host>`
+3. Boot it headless: `cd ~/vm-<host> && ./bin/run-<host>-vm -nographic`
+   (serial console on ttyS0; log in as `root`, no password).
+4. Test inside: `nixos-rebuild switch` works against the VM's own store, and
+   the change can be exercised (services, login, the compositor) without
+   touching the host. `Ctrl-a x` (or `timeout N` around the runner) stops it.
+
+Without `/dev/kvm` QEMU falls back to TCG emulation: correct but very slow.
+Check with `ls /dev/kvm`; the sandbox binds it when the host has it.
+`nixos-rebuild build-vm` is the same thing with the older CLI.
+
 ## Related skills
 
 Use `home-manager` for user environments, `nixpkgs-development` for packaging,
