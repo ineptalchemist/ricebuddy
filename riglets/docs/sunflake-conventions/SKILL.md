@@ -18,7 +18,7 @@ old tree. This is the shape of nearly every trap here — nothing errors, the ch
 just does not happen.
 
 The repository is wherever the session was launched — `$PWD`, under
-`/srv/buddy/ricebuddy/repositories/sunflake` in the sandbox and `~/Projects/sunflake`
+`/agents/projects/sunflake` in the sandbox and `~/Projects/sunflake`
 on the host. Ask if it is neither; do not guess, and use `git -C <path>` rather
 than `cd` so a wrong path fails loudly.
 

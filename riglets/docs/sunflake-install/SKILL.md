@@ -97,7 +97,7 @@ overrides.
 4. `rebuild home` — the source build, and the longest step.
 5. Check the vault and the snapshots: `stat -c '%a %U:%G' /data` should be
    `700 user users` (the group is `users`, gid 100), and `snapper -c home list` /
-   `snapper -c srv list` should answer.
+   `snapper -c agents list` should answer.
 6. Log out and back in at SDDM choosing **Hyprland (uwsm-managed)**, not plain
    "Hyprland" — the latter never brings up `graphical-session.target`, so there
    is no shell.

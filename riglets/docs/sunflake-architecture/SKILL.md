@@ -292,7 +292,7 @@ different package manager.
 
 `rebuild` is installed system-side so it still works when the home config it
 repairs is broken. It resolves the checkout at runtime: `SUNFLAKE_DIR`, else the
-repository you are in, else `/srv/buddy/ricebuddy/repositories/sunflake`, else
+repository you are in, else `/agents/projects/sunflake`, else
 `~/Projects/sunflake` — and it warns about untracked files.
 
 ```sh

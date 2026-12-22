@@ -15,16 +15,16 @@ says what to do instead.
 
 | path | what it is |
 | --- | --- |
-| `/srv/buddy/ricebuddy/repositories/sunflake` | the host configuration — the default repo, and `$PWD` |
-| `/srv/buddy/ricebuddy/repositories/ricebuddy` | this rig: `rigup.toml`, the riglets and their docs |
-| `/srv/buddy/ricebuddy/repositories/buddybox` | the shared sandbox library: `mkSandbox`, `mkSandboxCheck`, and the `sandbox`/`opencode` riglets |
+| `/agents/projects/sunflake` | the host configuration — the default repo, and `$PWD` |
+| `/agents/projects/ricebuddy` | this rig: `rigup.toml`, the riglets and their docs |
+| `/agents/projects/buddybox` | the shared sandbox library: `mkSandbox`, `mkSandboxCheck`, and the `sandbox`/`opencode` riglets |
 
 All three are read-write and all three are this session's write domain. `codebuddy`,
 `notebuddy` and `rootbuddy` are **not** mounted: a change that belongs there goes
-in `/srv/buddy/shared/outbox/` as a note for the human, not into a copy here.
+in `/agents/shared/outbox/` as a note for the human, not into a copy here.
 
 The base docs describe the host's checkout, `~/Projects/sunflake`. That path does
-not exist in here — the sandbox mounts the same repository under `/srv/buddy`,
+not exist in here — the sandbox mounts the same repository under `/agents`,
 and `$PWD` is already inside it. Address repositories by `$PWD` or
 `git -C <path>`, and set `SUNFLAKE_DIR` if a command needs one.
 
@@ -95,7 +95,7 @@ End a change at the point where one privileged command finishes it:
 
 ```sh
 # system config, as root, from the host's checkout
-sudo nixos-rebuild switch --flake /srv/buddy/ricebuddy/repositories/sunflake#portable
+sudo nixos-rebuild switch --flake /agents/projects/sunflake#portable
 
 # user config — no sudo, and no remote mode; run it on the host
 nix run .#home-manager -- switch --flake .#user@portable
