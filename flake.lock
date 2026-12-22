@@ -51,11 +51,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793258752,
-        "narHash": "sha256-6PudRUvKIfZ55gLAOf3A4t4Sz5QA8ACs5bJ926hj3eI=",
+        "lastModified": 1796631675,
+        "narHash": "sha256-ObcunjMSVIIB00Q5Klci3LLHSp1r4UeVfrSIdoJzXrA=",
         "owner": "ineptalchemist",
         "repo": "buddybox",
-        "rev": "f57fb146a6cdedfca4054aafe68f1abc1773939f",
+        "rev": "410e555497e342308d07af3b9a3561bb2a4f883a",
         "type": "github"
       },
       "original": {
